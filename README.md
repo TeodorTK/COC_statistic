@@ -6,7 +6,7 @@ Dashboard pentru war-uri și CWL ale clanului, cu istoric în bază de date și 
 
 - **Python / FastAPI** — backend + pagini (Jinja)
 - **SQLite** — bază locală (`data/coc_stats.db`)
-- **APScheduler** — sync la fiecare 30 de minute (configurabil)
+- **APScheduler** — sync la fiecare 10 minute (configurabil)
 
 ## Pornire locală
 

@@ -8,7 +8,7 @@ class Settings(BaseSettings):
 
     coc_api_key: str = ""
     clan_tag: str = "#C9G98LUR"
-    sync_interval_minutes: int = 30
+    sync_interval_minutes: int = 10
     database_url: str = "sqlite:///./data/coc_stats.db"
     app_host: str = "0.0.0.0"
     app_port: int = 8000
