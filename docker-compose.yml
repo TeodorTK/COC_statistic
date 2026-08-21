@@ -1,13 +1,31 @@
 services:
   web:
     build: .
-    ports:
-      - "8000:8000"
     env_file:
       - .env
     volumes:
       - coc_data:/app/data
     restart: unless-stopped
+    expose:
+      - "8000"
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+    restart: unless-stopped
 
 volumes:
   coc_data:
+  caddy_data:
+  caddy_config:

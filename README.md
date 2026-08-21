@@ -29,6 +29,16 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
+Local: http://127.0.0.1:8000 (doar serviciul `web`, sau prin Caddy pe port 80 dacă `DOMAIN=localhost`).
+
+### HTTPS pe VPS (DuckDNS + Caddy)
+
+1. Creează un subdomeniu pe [DuckDNS](https://www.duckdns.org) și pointează-l la IPv4-ul VPS.
+2. În `.env` pe server: `DOMAIN=numele-tau.duckdns.org`
+3. Deschide în firewall porturile **80** și **443**.
+4. `docker compose up -d --build`
+5. Acces: `https://numele-tau.duckdns.org`
+
 ## Pagini
 
 | Rută | Rol |
