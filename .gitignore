@@ -1,0 +1,28 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Env & secrets
+.env
+*.pem
+coc-stats-*.json
+date cont.txt
+
+# Data
+data/
+*.db
+*.sqlite3
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.xlsx
+
+# Legacy scripts may contain keys — keep local only if desired
+# (tracked copies should not include real keys)

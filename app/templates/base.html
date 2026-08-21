@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}COC Stats{% endblock %} · Clan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark">⚔</span>
+      <span class="brand-text">
+        <strong>COC Stats</strong>
+        <small>Jurnalul de război al clanului</small>
+      </span>
+    </a>
+    <nav class="nav">
+      <a href="/" class="{% if page == 'dashboard' %}active{% endif %}">Dashboard</a>
+      <a href="/war" class="{% if page == 'war' %}active{% endif %}">War</a>
+      <a href="/cwl" class="{% if page == 'cwl' %}active{% endif %}">CWL</a>
+      <a href="/istoric" class="{% if page == 'istoric' %}active{% endif %}">Istoric</a>
+      <a href="/jucatori" class="{% if page == 'jucatori' %}active{% endif %}">Jucători</a>
+    </nav>
+    <form action="/sync" method="post" class="sync-form">
+      <button type="submit" class="btn btn-ghost" title="Forțează sincronizarea acum">↻ Sync</button>
+    </form>
+  </header>
+
+  <main class="main">
+    {% if state %}
+    <div class="status-bar">
+      {% if state.active_mode == 'war' %}
+        <span class="pill pill-war">War activ</span>
+      {% elif state.active_mode == 'cwl' %}
+        <span class="pill pill-cwl">CWL activ</span>
+      {% else %}
+        <span class="pill pill-idle">Pauză</span>
+      {% endif %}
+      <span class="muted">
+        Ultimul sync:
+        {% if state.last_sync_at %}{{ state.last_sync_at.strftime('%d.%m.%Y %H:%M') }} UTC{% else %}niciodată{% endif %}
+        · {{ state.last_sync_status }}
+        {% if state.last_sync_message %}· {{ state.last_sync_message }}{% endif %}
+      </span>
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <p>Date din API Clash of Clans · actualizare automată la fiecare interval configurat</p>
+  </footer>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

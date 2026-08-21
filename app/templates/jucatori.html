@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Jucători{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <div class="hero-copy">
+    <p class="eyebrow">Clan</p>
+    <h1>Jucători</h1>
+    <p class="lede">Clasament pe stele din wars/CWL finalizate și rosterul cunoscut.</p>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="block">
+    <div class="block-head"><h2>Clasament</h2></div>
+    {% if leaderboard %}
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Jucător</th><th>Stele</th><th>Atacuri</th><th>Wars</th><th>Ratate</th></tr>
+      </thead>
+      <tbody>
+        {% for row in leaderboard %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><a href="/jucator/{{ row.tag|urlencode }}">{{ row.name }}</a></td>
+          <td>{{ row.stars }}</td>
+          <td>{{ row.attacks }}</td>
+          <td>{{ row.wars }}</td>
+          <td class="{% if row.missed %}warn{% endif %}">{{ row.missed }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Clasamentul apare după primul war finalizat.</p>
+    {% endif %}
+  </div>
+
+  <div class="block">
+    <div class="block-head"><h2>Roster ({{ players|length }})</h2></div>
+    {% if players %}
+    <ul class="player-grid">
+      {% for p in players %}
+      <li><a href="/jucator/{{ p.tag|urlencode }}">{{ p.name }} <span class="muted">{{ p.tag }}</span></a></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">Rosterul se umple la primul sync reușit.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Bine ai venit</p>
+    <h1>Comandamentul clanului</h1>
+    <p class="lede">
+      Urmărește war-ul sau liga curentă, vezi cine a atacat și păstrează istoricul — totul într-un singur loc.
+    </p>
+  </div>
+  <div class="hero-panel">
+    {% if state.active_mode == 'war' and current_war %}
+      <p class="panel-label">War în curs</p>
+      <h2>vs {{ current_war.opponent_name or 'Adversar' }}</h2>
+      <p class="score">{{ current_war.clan_stars }} <span>—</span> {{ current_war.opponent_stars }}</p>
+      <p class="muted">{{ current_war.clan_destruction|round(1) }}% vs {{ current_war.opponent_destruction|round(1) }}% · {{ current_war.state }}</p>
+      <a class="btn" href="/war">Vezi detalii war</a>
+    {% elif state.active_mode == 'cwl' and cwl_season %}
+      <p class="panel-label">War League</p>
+      <h2>Sezon {{ cwl_season.season or cwl_season.id }}</h2>
+      <p class="muted">Stare: {{ cwl_season.state }} · {{ cwl_wars|length }} zile sincronizate</p>
+      <a class="btn" href="/cwl">Vezi tabel CWL</a>
+    {% else %}
+      <p class="panel-label">Status</p>
+      <h2>Niciun război activ</h2>
+      <p class="muted">Când începe un war sau CWL, apar aici automat după sync.</p>
+      <a class="btn btn-ghost" href="/istoric">Deschide istoricul</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="block">
+    <div class="block-head">
+      <h2>Top stele (istoric)</h2>
+      <a href="/jucatori">Toți jucătorii</a>
+    </div>
+    {% if leaderboard %}
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Jucător</th><th>Stele</th><th>Atacuri</th><th>Ratate</th></tr>
+      </thead>
+      <tbody>
+        {% for row in leaderboard %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><a href="/jucator/{{ row.tag|urlencode }}">{{ row.name }}</a></td>
+          <td>{{ row.stars }}</td>
+          <td>{{ row.attacks }}</td>
+          <td class="{% if row.missed %}warn{% endif %}">{{ row.missed }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Încă nu există wars finalizate în bază.</p>
+    {% endif %}
+  </div>
+
+  <div class="block">
+    <div class="block-head">
+      <h2>Wars recente</h2>
+      <a href="/istoric">Istoric complet</a>
+    </div>
+    {% if recent_wars %}
+    <ul class="war-list">
+      {% for w in recent_wars %}
+      <li>
+        <a href="/war/{{ w.id }}">
+          <span class="result result-{{ w.result or 'tie' }}">
+            {% if w.result == 'win' %}Victorie{% elif w.result == 'lose' %}Înfrângere{% else %}Egal{% endif %}
+          </span>
+          <strong>vs {{ w.opponent_name or '?' }}</strong>
+          <span class="muted">{{ w.clan_stars }}–{{ w.opponent_stars }} · {{ w.end_time|coc_time }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">Istoricul se umple pe măsură ce war-urile se termină.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% if state.active_mode == 'cwl' and cwl_rows %}
+<section class="block">
+  <div class="block-head">
+    <h2>CWL — top sezon curent</h2>
+    <a href="/cwl">Tabel complet</a>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th><th>Jucător</th><th>Zile</th><th>Atacuri</th><th>Stele</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in cwl_rows[:12] %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><a href="/jucator/{{ row.tag|urlencode }}">{{ row.name }}</a></td>
+          <td>{{ row.days_played }}</td>
+          <td>{{ row.attacks }}</td>
+          <td>{{ row.stars }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

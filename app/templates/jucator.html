@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ stats.player.name if stats.player else 'Jucător' }}{% endblock %}
+{% block content %}
+{% set p = stats.player %}
+<section class="hero compact">
+  <div class="hero-copy">
+    <p class="eyebrow">Profil</p>
+    <h1>{{ p.name if p else stats.participations[0].player_name }}</h1>
+    <p class="lede">{{ p.tag if p else stats.participations[0].player_tag }}</p>
+  </div>
+  <div class="stat-grid">
+    <div class="stat"><span>Stele war</span><strong>{{ stats.classic_stars }}</strong></div>
+    <div class="stat"><span>Wars</span><strong>{{ stats.classic_wars }}</strong></div>
+    <div class="stat"><span>Stele CWL</span><strong>{{ stats.cwl_stars }}</strong></div>
+    <div class="stat"><span>Zile CWL</span><strong>{{ stats.cwl_days }}</strong></div>
+    <div class="stat"><span>Atacuri ratate</span><strong class="{% if stats.missed_attacks %}warn{% endif %}">{{ stats.missed_attacks }}</strong></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="block-head"><h2>Participări</h2></div>
+  {% if stats.participations %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Tip</th>
+          <th>Eveniment</th>
+          <th>Atacuri</th>
+          <th>Stele</th>
+          <th>Detalii</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for part in stats.participations %}
+        <tr>
+          <td>{{ 'CWL' if part.war.war_type == 'cwl' else 'War' }}</td>
+          <td>
+            {% if part.war.war_type == 'cwl' %}
+              <a href="/war/{{ part.war.id }}">Ziua {{ part.war.cwl_day }} vs {{ part.war.opponent_name or '?' }}</a>
+            {% else %}
+              <a href="/war/{{ part.war.id }}">vs {{ part.war.opponent_name or '?' }}</a>
+            {% endif %}
+            <div class="muted">{{ part.war.end_time|coc_time }} · {{ part.war.state }}</div>
+          </td>
+          <td>{{ part.attacks_used }}/{{ part.war.attacks_per_member or 1 }}</td>
+          <td>{{ part.stars_total }}</td>
+          <td>
+            {% for a in part.attacks|sort(attribute='attack_index') %}
+              <span class="chip-mini">{{ a.stars }}★ {{ a.destruction|round(1) }}%</span>
+            {% else %}
+              <span class="warn">Fără atac</span>
+            {% endfor %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">Nicio participare înregistrată.</p>
+  {% endif %}
+</section>
+{% endblock %}

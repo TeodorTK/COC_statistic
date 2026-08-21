@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}CWL{% endblock %}
+{% block content %}
+{% if not season %}
+<section class="block">
+  <h1>War League</h1>
+  <p class="empty">Nu există un sezon CWL sincronizat încă.</p>
+</section>
+{% else %}
+<section class="hero compact">
+  <div class="hero-copy">
+    <p class="eyebrow">Clan War League</p>
+    <h1>Sezon {{ season.season or season.id }}</h1>
+    <p class="lede">Stare: {{ season.state }}</p>
+  </div>
+  <div class="hero-panel">
+    <p class="panel-label">Zile</p>
+    <div class="day-chips">
+      {% for w in wars %}
+        <a class="chip" href="/war/{{ w.id }}">Ziua {{ w.cwl_day }} · {{ w.clan_stars }}–{{ w.opponent_stars }}</a>
+      {% else %}
+        <span class="muted">Nicio zi încă</span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="block-head">
+    <h2>Tabel jucători</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="table table-dense">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Jucător</th>
+          <th>Zile</th>
+          <th>Atacuri</th>
+          <th>Stele</th>
+          {% for i in range(1, 8) %}
+          <th>Z{{ i }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><a href="/jucator/{{ row.tag|urlencode }}">{{ row.name }}</a></td>
+          <td>{{ row.days_played }}</td>
+          <td>{{ row.attacks }}</td>
+          <td><strong>{{ row.stars }}</strong></td>
+          {% for i in range(1, 8) %}
+          <td class="day-cell">
+            {% set d = row.days[i] %}
+            {% if d.stele is number %}{{ d.stele }}★<br /><span class="muted">{{ d.procent }}</span>
+            {% else %}<span class="muted">{{ d.stele }}</span>{% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

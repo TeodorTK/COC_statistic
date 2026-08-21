@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Istoric{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <div class="hero-copy">
+    <p class="eyebrow">Arhivă</p>
+    <h1>Istoric războaie</h1>
+    <p class="lede">Wars clasice finalizate și sezoanele de CWL salvate din momentul în care aplicația rulează.</p>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="block">
+    <div class="block-head"><h2>Wars clasice</h2></div>
+    {% if wars %}
+    <ul class="war-list">
+      {% for w in wars %}
+      <li>
+        <a href="/war/{{ w.id }}">
+          <span class="result result-{{ w.result or 'tie' }}">
+            {% if w.result == 'win' %}V{% elif w.result == 'lose' %}Î{% else %}E{% endif %}
+          </span>
+          <strong>vs {{ w.opponent_name or '?' }}</strong>
+          <span class="muted">{{ w.clan_stars }}–{{ w.opponent_stars }} ({{ w.clan_destruction|round(1) }}%) · {{ w.end_time|coc_time }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">Niciun war finalizat încă.</p>
+    {% endif %}
+  </div>
+
+  <div class="block">
+    <div class="block-head"><h2>Sezoane CWL</h2></div>
+    {% if seasons %}
+    <ul class="war-list">
+      {% for s in seasons %}
+      <li>
+        <a href="/cwl/{{ s.id }}">
+          <span class="pill pill-cwl">CWL</span>
+          <strong>Sezon {{ s.season or s.id }}</strong>
+          <span class="muted">{{ s.state }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">Niciun sezon CWL salvat încă.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

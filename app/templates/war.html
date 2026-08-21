@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}War{% endblock %}
+{% block content %}
+{% if not war %}
+<section class="block">
+  <h1>War</h1>
+  <p class="empty">
+    {% if state.active_mode == 'cwl' %}
+      Acum rulează CWL — war-ul clasic nu e activ. Vezi <a href="/cwl">pagina CWL</a>.
+    {% else %}
+      Clanul nu este într-un war clasic momentan.
+    {% endif %}
+  </p>
+</section>
+{% else %}
+<section class="hero compact">
+  <div class="hero-copy">
+    <p class="eyebrow">{{ war.state }}{% if war.is_final %} · finalizat{% endif %}</p>
+    <h1>vs {{ war.opponent_name or 'Adversar' }}</h1>
+    <p class="lede">{{ war.start_time|coc_time }} → {{ war.end_time|coc_time }}</p>
+  </div>
+  <div class="hero-panel score-panel">
+    <p class="score">{{ war.clan_stars }} <span>—</span> {{ war.opponent_stars }}</p>
+    <p class="muted">{{ war.clan_destruction|round(1) }}% · {{ war.opponent_destruction|round(1) }}%</p>
+    {% if war.result %}
+      <span class="result result-{{ war.result }}">
+        {% if war.result == 'win' %}Victorie{% elif war.result == 'lose' %}Înfrângere{% else %}Egalitate{% endif %}
+      </span>
+    {% endif %}
+  </div>
+</section>
+
+<section class="block">
+  <div class="block-head">
+    <h2>Participanți</h2>
+    <span class="muted">{{ war.participations|length }} jucători · {{ war.attacks_per_member or 2 }} atacuri / jucător</span>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Jucător</th>
+          <th>TH</th>
+          <th>Atacuri</th>
+          <th>Stele</th>
+          <th>Atac 1</th>
+          <th>Atac 2</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in war.participations|sort(attribute='map_position') %}
+        {% set attacks = p.attacks|sort(attribute='attack_index') %}
+        <tr class="{% if p.attacks_used < (war.attacks_per_member or 2) and war.state != 'preparation' %}row-warn{% endif %}">
+          <td>{{ p.map_position or '—' }}</td>
+          <td><a href="/jucator/{{ p.player_tag|urlencode }}">{{ p.player_name }}</a></td>
+          <td>{{ p.town_hall_level or '—' }}</td>
+          <td>{{ p.attacks_used }}/{{ war.attacks_per_member or 2 }}</td>
+          <td>{{ p.stars_total }}</td>
+          <td>
+            {% if attacks|length >= 1 %}{{ attacks[0].stars }}★ · {{ attacks[0].destruction|round(1) }}%
+            {% else %}<span class="warn">Nu a atacat</span>{% endif %}
+          </td>
+          <td>
+            {% if (war.attacks_per_member or 2) < 2 %}—
+            {% elif attacks|length >= 2 %}{{ attacks[1].stars }}★ · {{ attacks[1].destruction|round(1) }}%
+            {% else %}<span class="warn">Nu a atacat</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
