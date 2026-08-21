@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros.html" import stars_only %}
 {% block title %}CWL{% endblock %}
 {% block content %}
 {% if not season %}
@@ -29,6 +30,11 @@
   <div class="block-head">
     <h2>Tabel jucători</h2>
   </div>
+  <div class="legend-stars">
+    <span>{{ stars_only(1) }} roșu</span>
+    <span>{{ stars_only(2) }} portocaliu</span>
+    <span>{{ stars_only(3) }} verde</span>
+  </div>
   <div class="table-wrap">
     <table class="table table-dense">
       <thead>
@@ -54,7 +60,7 @@
           {% for i in range(1, 8) %}
           <td class="day-cell">
             {% set d = row.days[i] %}
-            {% if d.stele is number %}{{ d.stele }}★<br /><span class="muted">{{ d.procent }}</span>
+            {% if d.stele is number %}{{ stars_only(d.stele) }}<br /><span class="muted">{{ d.procent }}</span>
             {% else %}<span class="muted">{{ d.stele }}</span>{% endif %}
           </td>
           {% endfor %}
