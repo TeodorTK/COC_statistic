@@ -1,0 +1,10 @@
+{% macro attack_stars(stars, destruction=None) -%}
+  <span class="attack-cell">
+    <span class="stars stars-{{ stars }}">{{ stars }}★</span>
+    {% if destruction is not none %}<span class="muted">{{ destruction|round(1) }}%</span>{% endif %}
+  </span>
+{%- endmacro %}
+
+{% macro stars_only(stars) -%}
+  <span class="stars stars-{{ stars }}">{{ stars }}★</span>
+{%- endmacro %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros.html" import attack_stars, stars_only %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <section class="hero">
@@ -29,6 +30,46 @@
     {% endif %}
   </div>
 </section>
+
+{% if current_war %}
+<section class="block">
+  <div class="block-head">
+    <h2>Atacuri sub 3 stele</h2>
+    <a href="/war">War complet</a>
+  </div>
+  <div class="legend-stars">
+    <span>{{ stars_only(1) }} 1 stea</span>
+    <span>{{ stars_only(2) }} 2 stele</span>
+    <span>{{ stars_only(3) }} 3 stele</span>
+  </div>
+  {% if weak_attacks %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th># Hartă</th>
+          <th>Jucător</th>
+          <th>Atac</th>
+          <th>Rezultat</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in weak_attacks %}
+        <tr>
+          <td>{{ row.map_position or '—' }}</td>
+          <td><a href="/jucator/{{ row.player_tag|urlencode }}">{{ row.player_name }}</a></td>
+          <td>Atac {{ row.attack_index }}</td>
+          <td>{{ attack_stars(row.stars, row.destruction) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">Niciun atac cu 1 sau 2 stele în war-ul curent — toate atacurile date au 3★.</p>
+  {% endif %}
+</section>
+{% endif %}
 
 <section class="grid-2">
   <div class="block">

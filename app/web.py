@@ -16,6 +16,7 @@ from app.queries import (
     load_cwl_season,
     load_war,
     roster,
+    weak_war_attacks,
 )
 from app.sync import player_stats, run_sync
 
@@ -39,6 +40,7 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
 
     recent_wars = list_classic_history(db, limit=5)
     top = leaderboard(db, limit=8)
+    weak_attacks = weak_war_attacks(current_war)
 
     return templates.TemplateResponse(
         request,
@@ -51,6 +53,7 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
             "cwl_wars": cwl_wars,
             "recent_wars": recent_wars,
             "leaderboard": top,
+            "weak_attacks": weak_attacks,
             "page": "dashboard",
         },
     )

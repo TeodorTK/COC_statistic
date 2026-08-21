@@ -126,6 +126,28 @@ def roster(db: Session) -> list[Player]:
     return list(db.scalars(select(Player).order_by(Player.name)).all())
 
 
+def weak_war_attacks(war: War | None) -> list[dict[str, Any]]:
+    """Atacuri cu 1 sau 2 stele din war-ul curent (pentru dashboard)."""
+    if not war:
+        return []
+    rows: list[dict[str, Any]] = []
+    for part in war.participations:
+        for attack in sorted(part.attacks, key=lambda a: a.attack_index):
+            if attack.stars < 3:
+                rows.append(
+                    {
+                        "player_tag": part.player_tag,
+                        "player_name": part.player_name,
+                        "map_position": part.map_position,
+                        "attack_index": attack.attack_index,
+                        "stars": attack.stars,
+                        "destruction": attack.destruction,
+                    }
+                )
+    rows.sort(key=lambda r: (r["stars"], r["map_position"] or 999, r["player_name"].lower()))
+    return rows
+
+
 def format_coc_time(value: str | None) -> str:
     if not value:
         return "—"
