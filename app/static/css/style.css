@@ -55,6 +55,7 @@ body {
 .site-header {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 1.25rem;
   padding: 1.1rem 1.5rem;
   border-bottom: 1px solid var(--line);
@@ -71,8 +72,7 @@ body {
   gap: 0.75rem;
   text-decoration: none;
   color: inherit;
-  min-width: 0;
-  flex: 1;
+  flex-shrink: 0;
 }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-text strong {
@@ -94,6 +94,7 @@ body {
   justify-content: center;
   flex-shrink: 0;
   padding: 0;
+  margin-left: auto;
 }
 .menu-toggle-bars,
 .menu-toggle-bars::before,
@@ -121,16 +122,16 @@ body {
 .site-menu {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 0.75rem;
-  flex: 1;
   min-width: 0;
 }
 
 .nav {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-start;
   gap: 0.35rem;
-  flex: 1;
 }
 .nav a {
   text-decoration: none;
@@ -147,7 +148,7 @@ body {
   background: var(--accent);
 }
 
-.sync-form { margin-left: auto; }
+.sync-form { margin-left: 0; }
 .btn {
   display: inline-flex;
   align-items: center;
