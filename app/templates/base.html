@@ -56,7 +56,7 @@
       {% endif %}
       <span class="muted">
         Ultimul sync:
-        {% if state.last_sync_at %}{{ state.last_sync_at.strftime('%d.%m.%Y %H:%M') }} UTC{% else %}niciodată{% endif %}
+        {% if state.last_sync_at %}{{ state.last_sync_at|ro_time }} (ora României){% else %}niciodată{% endif %}
         · {{ state.last_sync_status }}
         {% if state.last_sync_message %}· {{ state.last_sync_message }}{% endif %}
       </span>

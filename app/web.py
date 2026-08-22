@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.queries import (
     cwl_player_rows,
+    format_bucharest_time,
     format_coc_time,
     get_app_state,
     leaderboard,
@@ -23,6 +24,7 @@ from app.sync import player_stats, run_sync
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
 templates.env.filters["coc_time"] = format_coc_time
+templates.env.filters["ro_time"] = format_bucharest_time
 
 
 @router.get("/", response_class=HTMLResponse)

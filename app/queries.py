@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import datetime, timezone
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import AppState, CwlSeason, Player, War, WarParticipation
+
+BUCHAREST = ZoneInfo("Europe/Bucharest")
 
 
 def get_app_state(db: Session) -> AppState:
@@ -151,7 +155,7 @@ def weak_war_attacks(war: War | None) -> list[dict[str, Any]]:
 def format_coc_time(value: str | None) -> str:
     if not value:
         return "—"
-    # 20260722T200000.000Z -> 22.07.2026 20:00
+    # 20260722T200000.000Z -> ora României
     try:
         raw = value.replace(".000Z", "Z")
         dt = datetime_from_coc(raw)
@@ -160,7 +164,19 @@ def format_coc_time(value: str | None) -> str:
         return value[:16]
 
 
-def datetime_from_coc(value: str):
-    from datetime import datetime, timezone
+def format_bucharest_time(value: datetime | None) -> str:
+    """Formatează un datetime (UTC sau naive) în Europe/Bucharest."""
+    if value is None:
+        return "—"
+    try:
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value.astimezone(BUCHAREST).strftime("%d.%m.%Y %H:%M")
+    except Exception:  # noqa: BLE001
+        return str(value)
 
-    return datetime.strptime(value, "%Y%m%dT%H%M%S%z").astimezone(timezone.utc)
+
+def datetime_from_coc(value: str):
+    from datetime import datetime
+
+    return datetime.strptime(value, "%Y%m%dT%H%M%S%z").astimezone(BUCHAREST)
