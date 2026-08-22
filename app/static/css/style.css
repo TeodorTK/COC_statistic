@@ -56,7 +56,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 2rem;
+  gap: 4rem;
   padding: 1.1rem 1.5rem;
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(10px);
