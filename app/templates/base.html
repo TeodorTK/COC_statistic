@@ -18,16 +18,30 @@
         <small>Jurnalul de război al clanului</small>
       </span>
     </a>
-    <nav class="nav">
-      <a href="/" class="{% if page == 'dashboard' %}active{% endif %}">Dashboard</a>
-      <a href="/war" class="{% if page == 'war' %}active{% endif %}">War</a>
-      <a href="/cwl" class="{% if page == 'cwl' %}active{% endif %}">CWL</a>
-      <a href="/istoric" class="{% if page == 'istoric' %}active{% endif %}">Istoric</a>
-      <a href="/jucatori" class="{% if page == 'jucatori' %}active{% endif %}">Jucători</a>
-    </nav>
-    <form action="/sync" method="post" class="sync-form">
-      <button type="submit" class="btn btn-ghost" title="Forțează sincronizarea acum">↻ Sync</button>
-    </form>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      id="menu-toggle"
+      aria-expanded="false"
+      aria-controls="site-menu"
+      aria-label="Deschide meniul"
+    >
+      <span class="menu-toggle-bars" aria-hidden="true"></span>
+    </button>
+
+    <div class="site-menu" id="site-menu">
+      <nav class="nav">
+        <a href="/" class="{% if page == 'dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="/war" class="{% if page == 'war' %}active{% endif %}">War</a>
+        <a href="/cwl" class="{% if page == 'cwl' %}active{% endif %}">CWL</a>
+        <a href="/istoric" class="{% if page == 'istoric' %}active{% endif %}">Istoric</a>
+        <a href="/jucatori" class="{% if page == 'jucatori' %}active{% endif %}">Jucători</a>
+      </nav>
+      <form action="/sync" method="post" class="sync-form">
+        <button type="submit" class="btn btn-ghost" title="Forțează sincronizarea acum">↻ Sync</button>
+      </form>
+    </div>
   </header>
 
   <main class="main">
