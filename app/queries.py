@@ -180,3 +180,82 @@ def datetime_from_coc(value: str):
     from datetime import datetime
 
     return datetime.strptime(value, "%Y%m%dT%H%M%S%z").astimezone(BUCHAREST)
+
+
+def clan_summary(db: Session) -> dict[str, Any]:
+    """Indicatori agregați din war-urile clasice finalizate (pentru KPI-urile dashboard-ului)."""
+    wars = list(
+        db.scalars(
+            select(War)
+            .where(War.war_type == "classic", War.is_final.is_(True))
+            .order_by(War.end_time, War.id)
+        ).all()
+    )
+
+    total = len(wars)
+    wins = sum(1 for w in wars if w.result == "win")
+    losses = sum(1 for w in wars if w.result == "lose")
+    ties = total - wins - losses
+
+    stars_for = sum(w.clan_stars for w in wars)
+    stars_against = sum(w.opponent_stars for w in wars)
+    destruction = sum(w.clan_destruction for w in wars)
+
+    attacks_used = sum(w.clan_attacks_used for w in wars)
+    attacks_available = sum((w.team_size or 0) * (w.attacks_per_member or 2) for w in wars)
+    missed = max(attacks_available - attacks_used, 0)
+
+    # Serie curentă: câte war-uri la rând cu același rezultat, de la cel mai recent
+    streak = 0
+    streak_type = None
+    for war in reversed(wars):
+        if war.result not in ("win", "lose"):
+            break
+        if streak_type is None:
+            streak_type = war.result
+        if war.result != streak_type:
+            break
+        streak += 1
+
+    # Delta: rata de victorii pe ultimele 10 war-uri vs cele 10 dinainte
+    def _win_rate(sample: list[War]) -> float:
+        return (sum(1 for w in sample if w.result == "win") / len(sample) * 100) if sample else 0.0
+
+    recent, previous = wars[-10:], wars[-20:-10]
+    win_rate_delta = round(_win_rate(recent) - _win_rate(previous), 1) if previous else 0.0
+
+    return {
+        "wars": total,
+        "wins": wins,
+        "losses": losses,
+        "ties": ties,
+        "win_rate": round(wins / total * 100, 1) if total else 0.0,
+        "win_rate_delta": win_rate_delta,
+        "streak": streak,
+        "streak_type": streak_type,
+        "stars_for": stars_for,
+        "stars_against": stars_against,
+        "stars_avg": round(stars_for / total, 1) if total else 0.0,
+        "star_share": round(stars_for / (stars_for + stars_against) * 100, 1)
+        if (stars_for + stars_against)
+        else 50.0,
+        "destruction_avg": round(destruction / total, 1) if total else 0.0,
+        "attacks_used": attacks_used,
+        "attacks_available": attacks_available,
+        "attack_rate": round(attacks_used / attacks_available * 100, 1) if attacks_available else 0.0,
+        "missed": missed,
+        # Ultimele 12 war-uri, de la cel mai vechi la cel mai nou (pentru bara de formă)
+        "form": [w.result or "tie" for w in wars[-12:]],
+    }
+
+
+def format_iso_time(value: str | None) -> str:
+    """20260722T200000.000Z -> 2026-07-22T20:00:00Z (pentru countdown în browser)."""
+    if not value:
+        return ""
+    try:
+        raw = value.replace(".000Z", "Z")
+        dt = datetime.strptime(raw, "%Y%m%dT%H%M%S%z")
+        return dt.isoformat()
+    except Exception:  # noqa: BLE001
+        return ""

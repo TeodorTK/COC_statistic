@@ -3,72 +3,124 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{% block title %}COC Stats{% endblock %} · Clan</title>
+  <meta name="theme-color" content="#09090b" />
+  <title>{% block title %}Dashboard{% endblock %} · COC Stats</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
+  <script>
+    // Aplică starea sidebar-ului înainte de primul paint (fără flicker)
+    try { if (localStorage.getItem("coc:sidebar") === "collapsed") document.documentElement.dataset.sidebar = "collapsed"; } catch (e) {}
+  </script>
 </head>
 <body>
-  <div class="bg-glow" aria-hidden="true"></div>
-  <header class="site-header">
-    <a class="brand" href="/">
-      <span class="brand-text">
-        <strong>COC Stats</strong>
-        <small>Jurnalul de război al clanului</small>
-      </span>
-    </a>
+{% from "macros.html" import icon %}
+{% include "_icons.html" %}
 
-    <button
-      type="button"
-      class="menu-toggle"
-      id="menu-toggle"
-      aria-expanded="false"
-      aria-controls="site-menu"
-      aria-label="Deschide meniul"
-    >
-      <span class="menu-toggle-bars" aria-hidden="true"></span>
-    </button>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
 
-    <div class="site-menu" id="site-menu">
-      <nav class="nav">
-        <a href="/" class="{% if page == 'dashboard' %}active{% endif %}">Dashboard</a>
-        <a href="/war" class="{% if page == 'war' %}active{% endif %}">War</a>
-        <a href="/cwl" class="{% if page == 'cwl' %}active{% endif %}">CWL</a>
-        <a href="/istoric" class="{% if page == 'istoric' %}active{% endif %}">Istoric</a>
-        <a href="/jucatori" class="{% if page == 'jucatori' %}active{% endif %}">Jucători</a>
-      </nav>
-      <form action="/sync" method="post" class="sync-form">
-        <button type="submit" class="btn btn-ghost" title="Forțează sincronizarea acum">↻ Sync</button>
-      </form>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <a class="brand" href="/">
+        <span class="brand-mark">{{ icon('swords') }}</span>
+        <span class="brand-text">
+          <strong>COC Stats</strong>
+          <small>jurnal de război</small>
+        </span>
+      </a>
     </div>
-  </header>
 
-  <main class="main">
-    {% if state %}
-    <div class="status-bar">
-      {% if state.active_mode == 'war' %}
-        <span class="pill pill-war">War activ</span>
-      {% elif state.active_mode == 'cwl' %}
-        <span class="pill pill-cwl">CWL activ</span>
-      {% else %}
-        <span class="pill pill-idle">Pauză</span>
+    <p class="side-section">Comandament</p>
+    <nav class="side-nav" aria-label="Navigare principală">
+      <a href="/" class="side-link {% if page == 'dashboard' %}active{% endif %}" title="Dashboard">
+        {{ icon('layout-dashboard') }}<span>Dashboard</span>
+      </a>
+      <a href="/war" class="side-link {% if page == 'war' %}active{% endif %}" title="War">
+        {{ icon('swords') }}<span>War</span>
+        {% if state and state.active_mode == 'war' %}
+        <span class="side-badge pill pill-war"><span class="dot dot-live"></span>Live</span>
+        {% endif %}
+      </a>
+      <a href="/cwl" class="side-link {% if page == 'cwl' %}active{% endif %}" title="CWL">
+        {{ icon('medal') }}<span>CWL</span>
+        {% if state and state.active_mode == 'cwl' %}
+        <span class="side-badge pill pill-cwl"><span class="dot dot-live"></span>Live</span>
+        {% endif %}
+      </a>
+      <a href="/istoric" class="side-link {% if page == 'istoric' %}active{% endif %}" title="Istoric">
+        {{ icon('history') }}<span>Istoric</span>
+      </a>
+      <a href="/jucatori" class="side-link {% if page == 'jucatori' %}active{% endif %}" title="Jucători">
+        {{ icon('users') }}<span>Jucători</span>
+      </a>
+    </nav>
+
+    <div class="side-foot">
+      {% if state %}
+      <div class="side-card">
+        <div class="side-card-title">{{ icon('database') }} Sincronizare</div>
+        <span class="mono">
+          {% if state.last_sync_at %}{{ state.last_sync_at|ro_time }}{% else %}niciodată{% endif %}<br />
+          stare: {{ state.last_sync_status }}
+        </span>
+      </div>
       {% endif %}
-      <span class="muted">
-        Ultimul sync:
-        {% if state.last_sync_at %}{{ state.last_sync_at|ro_time }} (ora României){% else %}niciodată{% endif %}
-        · {{ state.last_sync_status }}
-        {% if state.last_sync_message %}· {{ state.last_sync_message }}{% endif %}
-      </span>
+      <button type="button" class="collapse-btn" id="collapse-btn" aria-label="Restrânge meniul">
+        {{ icon('chevrons-left', 'collapse-icon') }}<span>Restrânge</span>
+      </button>
     </div>
-    {% endif %}
+  </aside>
 
-    {% block content %}{% endblock %}
-  </main>
+  <div class="content">
+    <header class="topbar">
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="sidebar" aria-label="Deschide meniul">
+        {{ icon('menu') }}
+      </button>
 
-  <footer class="site-footer">
-    <p>Date din API Clash of Clans · actualizare automată la fiecare interval configurat</p>
-  </footer>
-  <script src="/static/js/app.js"></script>
+      <div class="topbar-title">
+        <strong>{% block heading %}Dashboard{% endblock %}</strong>
+        <small>{{ clan_tag }}</small>
+      </div>
+
+      <div class="topbar-right">
+        {% if state %}
+          {% if state.active_mode == 'war' %}
+            <span class="pill pill-war"><span class="dot dot-live"></span>War activ</span>
+          {% elif state.active_mode == 'cwl' %}
+            <span class="pill pill-cwl"><span class="dot dot-live"></span>CWL activ</span>
+          {% else %}
+            <span class="pill pill-idle"><span class="dot"></span>Pauză</span>
+          {% endif %}
+
+          <span class="sync-state {% if state.last_sync_status == 'error' %}is-error{% endif %}"
+                title="{{ state.last_sync_message or 'Fără mesaj' }}">
+            {{ icon('database') }}
+            {% if state.last_sync_at %}{{ state.last_sync_at|ro_time }}{% else %}niciun sync{% endif %}
+          </span>
+        {% endif %}
+
+        <form action="/sync" method="post" class="sync-form">
+          <button type="submit" class="btn btn-gold" title="Forțează sincronizarea acum">
+            {{ icon('refresh-cw') }}<span>Sync</span>
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <main class="main">
+      {% block content %}{% endblock %}
+
+      <footer class="site-footer">
+        <span>Date din API Clash of Clans · sync automat la fiecare interval configurat</span>
+        <span>{{ clan_tag }}</span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
 </body>
 </html>

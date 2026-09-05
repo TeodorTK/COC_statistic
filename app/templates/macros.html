@@ -1,10 +1,76 @@
-{% macro attack_stars(stars, destruction=None) -%}
-  <span class="attack-cell">
-    <span class="stars stars-{{ stars }}">{{ stars }}★</span>
-    {% if destruction is not none %}<span class="muted">{{ destruction|round(1) }}%</span>{% endif %}
-  </span>
+{# ---------- Icoane (sprite din _icons.html) ---------- #}
+{% macro icon(name, cls='') -%}
+<svg class="icon {{ cls }}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"></use></svg>
 {%- endmacro %}
 
+{# ---------- Stele ---------- #}
 {% macro stars_only(stars) -%}
-  <span class="stars stars-{{ stars }}">{{ stars }}★</span>
+<span class="stars stars-{{ stars }}">{{ icon('star') }}{{ stars }}</span>
+{%- endmacro %}
+
+{% macro attack_stars(stars, destruction=None) -%}
+<span class="attack-cell">
+  <span class="stars stars-{{ stars }}">{{ icon('star') }}{{ stars }}</span>
+  {%- if destruction is not none %}<span class="muted">{{ destruction|round(1) }}%</span>{% endif -%}
+</span>
+{%- endmacro %}
+
+{# ---------- Town Hall ---------- #}
+{% macro th_badge(level) -%}
+{% if not level %}<span class="muted">—</span>
+{% else %}
+<span class="th-badge {% if level >= 15 %}th-high{% elif level >= 13 %}th-mid{% else %}th-low{% endif %}">{{ icon('house') }}{{ level }}</span>
+{% endif %}
+{%- endmacro %}
+
+{# ---------- Atacuri folosite ---------- #}
+{% macro atk_badge(used, total) -%}
+{% set total = total or 1 %}
+<span class="atk-badge {% if used >= total %}atk-full{% elif used > 0 %}atk-part{% else %}atk-none{% endif %}">
+  {{ icon('check-check') if used >= total else (icon('clock') if used > 0 else icon('x')) }}{{ used }}/{{ total }}
+</span>
+{%- endmacro %}
+
+{# ---------- Rezultat war ---------- #}
+{% macro result_chip(result, short=false) -%}
+{% set r = result or 'tie' %}
+<span class="result result-{{ r }}">
+  {%- if r == 'win' %}{{ 'V' if short else 'Victorie' }}
+  {%- elif r == 'lose' %}{{ 'Î' if short else 'Înfrângere' }}
+  {%- else %}{{ 'E' if short else 'Egal' }}{% endif -%}
+</span>
+{%- endmacro %}
+
+{# ---------- Antet coloană sortabilă ---------- #}
+{% macro sort_th(label, type='num', cls='') -%}
+<th class="sortable {{ cls }}" data-sort="{{ type }}"><button type="button">{{ label }}{{ icon('chevrons-up-down') }}</button></th>
+{%- endmacro %}
+
+{# ---------- Delta ---------- #}
+{% macro delta(value, suffix='%') -%}
+{% if value > 0 %}<span class="delta delta-up">{{ icon('arrow-up') }}+{{ value|round(1) }}{{ suffix }}</span>
+{% elif value < 0 %}<span class="delta delta-down">{{ icon('arrow-down') }}{{ value|round(1) }}{{ suffix }}</span>
+{% else %}<span class="delta delta-flat">0{{ suffix }}</span>{% endif %}
+{%- endmacro %}
+
+{# ---------- Blazon clan ---------- #}
+{% macro crest(size=76) -%}
+<svg class="crest" width="{{ size }}" height="{{ size }}" viewBox="0 0 100 100" role="img" aria-label="Blazon clan">
+  <defs>
+    <linearGradient id="crestBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#312E81" /><stop offset="55%" stop-color="#1E1B4B" /><stop offset="100%" stop-color="#0B0B1F" />
+    </linearGradient>
+    <linearGradient id="crestGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FBD786" /><stop offset="45%" stop-color="#F2B33D" /><stop offset="100%" stop-color="#B47714" />
+    </linearGradient>
+    <linearGradient id="crestSheen" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" /><stop offset="60%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <path d="M50 4 L92 18 V50 C92 74 73 90 50 97 C27 90 8 74 8 50 V18 Z" fill="url(#crestBody)" stroke="url(#crestGold)" stroke-width="3.5" />
+  <path d="M50 11 L85 22 V50 C85 70 69 84 50 90 C31 84 15 70 15 50 V22 Z" fill="none" stroke="#F2B33D" stroke-opacity="0.35" stroke-width="1.2" />
+  <path d="M50 26 L57.5 43 L76 45 L62 57.5 L66 76 L50 66 L34 76 L38 57.5 L24 45 L42.5 43 Z" fill="url(#crestGold)" />
+  <path d="M31 58 L50 47 L69 58" fill="none" stroke="#22D3EE" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M50 4 L92 18 V50 C92 74 73 90 50 97 Z" fill="url(#crestSheen)" />
+</svg>
 {%- endmacro %}

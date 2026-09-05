@@ -1,67 +1,240 @@
 {% extends "base.html" %}
-{% from "macros.html" import attack_stars, stars_only %}
+{% from "macros.html" import icon, attack_stars, stars_only, crest, delta, sort_th, result_chip, th_badge %}
 {% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
 {% block content %}
-<section class="hero">
-  <div class="hero-copy">
-    <p class="eyebrow">Bine ai venit</p>
-    <h1>Comandamentul clanului</h1>
-    <p class="lede">
-      Urmărește war-ul sau liga curentă, vezi cine a atacat și păstrează istoricul — totul într-un singur loc.
-    </p>
-  </div>
-  <div class="hero-panel">
-    {% if state.active_mode == 'war' and current_war %}
-      <p class="panel-label">War în curs</p>
-      <h2>vs {{ current_war.opponent_name or 'Adversar' }}</h2>
-      <p class="score">{{ current_war.clan_stars }} <span>—</span> {{ current_war.opponent_stars }}</p>
-      <p class="muted">{{ current_war.clan_destruction|round(1) }}% vs {{ current_war.opponent_destruction|round(1) }}% · {{ current_war.state }}</p>
-      <a class="btn" href="/war">Vezi detalii war</a>
-    {% elif state.active_mode == 'cwl' and cwl_season %}
-      <p class="panel-label">War League</p>
-      <h2>Sezon {{ cwl_season.season or cwl_season.id }}</h2>
-      <p class="muted">Stare: {{ cwl_season.state }} · {{ cwl_wars|length }} zile sincronizate</p>
-      <a class="btn" href="/cwl">Vezi tabel CWL</a>
-    {% else %}
-      <p class="panel-label">Status</p>
-      <h2>Niciun război activ</h2>
-      <p class="muted">Când începe un war sau CWL, apar aici automat după sync.</p>
-      <a class="btn btn-ghost" href="/istoric">Deschide istoricul</a>
-    {% endif %}
+
+{# ============================ HERO ============================ #}
+<section class="card hero">
+  <div class="hero-inner">
+    <div class="hero-id">
+      <div class="crest-wrap">
+        {{ crest(78) }}
+        <span class="crest-level">{{ summary.wars }}</span>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow">Comandamentul clanului</p>
+        <h1>
+          {% if state.active_mode == 'war' and current_war %}War vs {{ current_war.opponent_name or 'Adversar' }}
+          {% elif state.active_mode == 'cwl' and cwl_season %}CWL · sezon {{ cwl_season.season or cwl_season.id }}
+          {% else %}Fără război activ{% endif %}
+        </h1>
+        <div class="hero-meta">
+          <span>{{ icon('hash') }}{{ clan_tag[1:] }}</span>
+          <span class="sep"></span>
+          <span class="is-gold">{{ icon('trophy') }}{{ summary.wins }}–{{ summary.losses }}{% if summary.ties %}–{{ summary.ties }}{% endif %}</span>
+          <span class="sep"></span>
+          <span>{{ icon('star') }}{{ summary.stars_for }} stele adunate</span>
+          <span class="sep"></span>
+          <span>{{ icon('users') }}{{ leaderboard|length }} jucători urmăriți</span>
+        </div>
+        <p class="lede">
+          {% if state.active_mode == 'war' and current_war %}
+            War clasic în {{ 'pregătire' if current_war.state == 'preparation' else 'desfășurare' }} · {{ current_war.team_size or '?' }}v{{ current_war.team_size or '?' }} · {{ current_war.attacks_per_member or 2 }} atacuri de jucător.
+          {% elif state.active_mode == 'cwl' and cwl_season %}
+            Liga de clan e activă: {{ cwl_wars|length }} zile sincronizate, un atac de jucător pe zi.
+          {% else %}
+            Nu e niciun war sau CWL activ acum. Când începe unul, apare aici automat după primul sync.
+          {% endif %}
+        </p>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <form action="/sync" method="post" class="sync-form">
+        <button type="submit" class="btn btn-gold">{{ icon('refresh-cw') }}<span>Sincronizează</span></button>
+      </form>
+      {% if state.active_mode == 'war' and current_war %}
+        <a class="btn" href="/war">{{ icon('swords') }}Vezi war-ul</a>
+      {% elif state.active_mode == 'cwl' %}
+        <a class="btn" href="/cwl">{{ icon('medal') }}Tabel CWL</a>
+      {% endif %}
+      <a class="btn" href="/istoric">{{ icon('history') }}Istoric</a>
+    </div>
   </div>
 </section>
 
+{# ============================ KPI ============================ #}
+<section class="bento">
+  <article class="card kpi">
+    <p class="kpi-label">{{ icon('percent', 'is-gold') }} Rată de victorii</p>
+    <div class="kpi-top">
+      <div>
+        <div class="kpi-value">{{ summary.win_rate }}<small>%</small></div>
+        <p class="kpi-sub">{{ summary.wins }}V · {{ summary.losses }}Î{% if summary.ties %} · {{ summary.ties }}E{% endif %}</p>
+      </div>
+      {{ delta(summary.win_rate_delta, ' pct') }}
+    </div>
+    <div class="kpi-foot">
+      <span class="meter"><span class="meter-fill is-gold" style="width: {{ summary.win_rate }}%"></span></span>
+      <div class="kpi-foot-row">
+        <span>{{ summary.wars }} war-uri finalizate</span>
+        <span>{{ summary.destruction_avg }}% distrugere medie</span>
+      </div>
+    </div>
+  </article>
+
+  <article class="card kpi">
+    <p class="kpi-label">{{ icon('flame') }} Serie curentă</p>
+    <div class="kpi-top">
+      <div>
+        <div class="kpi-value">
+          {{ summary.streak }}<small>{% if summary.streak_type == 'win' %}victorii{% elif summary.streak_type == 'lose' %}înfrângeri{% else %}—{% endif %}</small>
+        </div>
+        <p class="kpi-sub">{{ summary.stars_avg }} stele în medie pe war</p>
+      </div>
+    </div>
+    <div class="form-strip" title="Ultimele {{ summary.form|length }} war-uri, de la cel mai vechi">
+      {% for r in summary.form %}
+      <span class="form-bar is-{{ 'win' if r == 'win' else ('lose' if r == 'lose' else 'tie') }}"></span>
+      {% else %}
+      <span class="form-bar is-tie" style="opacity:.35"></span>
+      {% endfor %}
+    </div>
+    <div class="kpi-foot-row"><span>ultimele war-uri</span></div>
+  </article>
+
+  <article class="card kpi">
+    <p class="kpi-label">{{ icon('star') }} Stele: noi vs ei</p>
+    <div class="kpi-top">
+      <div>
+        <div class="kpi-value">{{ summary.stars_for }}</div>
+        <p class="kpi-sub">{{ summary.stars_against }} primite · {{ summary.star_share }}% din total</p>
+      </div>
+    </div>
+    <div class="kpi-foot">
+      <span class="meter"><span class="meter-fill is-ok" style="width: {{ summary.star_share }}%"></span></span>
+      <div class="kpi-foot-row">
+        <span>noi {{ summary.stars_for }}</span>
+        <span>ei {{ summary.stars_against }}</span>
+      </div>
+    </div>
+  </article>
+
+  <article class="card kpi">
+    <p class="kpi-label">{{ icon('triangle-alert') }} Atacuri ratate</p>
+    <div class="kpi-top">
+      <div>
+        <div class="kpi-value {% if summary.missed %}warn{% endif %}">{{ summary.missed }}</div>
+        <p class="kpi-sub">{{ summary.attacks_used }} din {{ summary.attacks_available }} atacuri date</p>
+      </div>
+      <span class="delta {% if summary.attack_rate >= 95 %}delta-up{% elif summary.attack_rate >= 85 %}delta-flat{% else %}delta-down{% endif %}">{{ summary.attack_rate }}%</span>
+    </div>
+    <div class="kpi-foot">
+      <span class="meter"><span class="meter-fill is-elixir" style="width: {{ summary.attack_rate }}%"></span></span>
+      <div class="kpi-foot-row">
+        <span>rată de folosire</span>
+        <span>țintă 100%</span>
+      </div>
+    </div>
+  </article>
+</section>
+
+{# ============================ WAR LIVE ============================ #}
 {% if current_war %}
-<section class="block">
-  <div class="block-head">
-    <h2>Atacuri sub 3 stele</h2>
-    <a href="/war">War complet</a>
+{% set size = current_war.team_size or 0 %}
+{% set max_stars = size * 3 %}
+{% set lead = current_war.clan_stars - current_war.opponent_stars %}
+<section class="card scoreboard">
+  <div class="scoreboard-head">
+    <span class="pill {{ 'pill-cwl' if current_war.state == 'preparation' else 'pill-war' }}">
+      <span class="dot dot-live"></span>{{ 'Zi de pregătire' if current_war.state == 'preparation' else 'Zi de atac' }}
+    </span>
+    <span class="mono">{{ size }}v{{ size }} · {{ current_war.attacks_per_member or 2 }} atacuri / jucător</span>
+    <span class="countdown">
+      {{ icon('timer') }}
+      <span data-countdown="{{ current_war.end_time|iso_time }}">{{ current_war.end_time|coc_time }}</span>
+    </span>
   </div>
-  <div class="legend-stars">
-    <span>{{ stars_only(1) }} 1 stea</span>
-    <span>{{ stars_only(2) }} 2 stele</span>
-    <span>{{ stars_only(3) }} 3 stele</span>
+
+  <div class="scoreboard-body">
+    <div class="side-block is-us">
+      <div class="side-name">
+        <span class="side-tag is-us">NOI</span>
+        <span>
+          <strong>Clanul nostru</strong>
+          <small>{{ current_war.clan_attacks_used }} atacuri date</small>
+        </span>
+      </div>
+      <div class="side-stars">
+        {{ icon('star') }}<b>{{ current_war.clan_stars }}</b><em>/ {{ max_stars }}</em>
+      </div>
+      <span class="meter"><span class="meter-fill is-gold" style="width: {{ (current_war.clan_stars / max_stars * 100) if max_stars else 0 }}%"></span></span>
+      <p class="side-dest">{{ icon('target') }}{{ current_war.clan_destruction|round(2) }}% distrugere</p>
+    </div>
+
+    <div class="versus">
+      <span class="versus-mark">VS</span>
+      <span class="lead-chip {% if lead > 0 %}is-ahead{% elif lead < 0 %}is-behind{% else %}is-level{% endif %}">
+        {% if lead > 0 %}+{{ lead }} ★ avans{% elif lead < 0 %}{{ lead }} ★{% else %}egalitate{% endif %}
+      </span>
+    </div>
+
+    <div class="side-block is-them is-right">
+      <div class="side-name">
+        <span class="side-tag is-them">EI</span>
+        <span>
+          <strong>{{ current_war.opponent_name or 'Adversar' }}</strong>
+          <small>{{ current_war.opponent_tag or '—' }}</small>
+        </span>
+      </div>
+      <div class="side-stars">
+        {{ icon('star') }}<b>{{ current_war.opponent_stars }}</b><em>/ {{ max_stars }}</em>
+      </div>
+      <span class="meter"><span class="meter-fill is-elixir" style="width: {{ (current_war.opponent_stars / max_stars * 100) if max_stars else 0 }}%"></span></span>
+      <p class="side-dest">{{ icon('target') }}{{ current_war.opponent_destruction|round(2) }}% distrugere</p>
+    </div>
   </div>
+</section>
+
+{# ---------- Atacuri sub 3 stele ---------- #}
+<section class="card" data-filterable>
+  <div class="table-toolbar">
+    <h2>{{ icon('triangle-alert') }} Atacuri sub 3 stele</h2>
+    <span class="count-badge" data-visible-count>{{ weak_attacks|length }}</span>
+    <div class="toolbar-right">
+      <label class="filter-field">
+        <span class="sr-only">Caută jucător</span>
+        {{ icon('search') }}
+        <input type="search" placeholder="Nume sau #tag" data-filter-input />
+      </label>
+      <a class="btn" href="/war">{{ icon('swords') }}War complet</a>
+    </div>
+  </div>
+
   {% if weak_attacks %}
   <div class="table-wrap">
     <table class="table">
       <thead>
         <tr>
-          <th># Hartă</th>
-          <th>Jucător</th>
-          <th>Atac</th>
-          <th>Rezultat</th>
+          {{ sort_th('# Hartă') }}
+          {{ sort_th('Jucător', 'text') }}
+          {{ sort_th('Atac') }}
+          {{ sort_th('Stele') }}
+          {{ sort_th('Distrugere', 'num', 'num') }}
         </tr>
       </thead>
       <tbody>
         {% for row in weak_attacks %}
-        <tr>
-          <td>{{ row.map_position or '—' }}</td>
-          <td><a href="/jucator/{{ row.player_tag|urlencode }}">{{ row.player_name }}</a></td>
-          <td>Atac {{ row.attack_index }}</td>
-          <td>{{ attack_stars(row.stars, row.destruction) }}</td>
+        <tr data-search="{{ row.player_name }} {{ row.player_tag }}">
+          <td class="rank-cell">{{ row.map_position or '—' }}</td>
+          <td>
+            <div class="player-cell">
+              <span class="avatar">{{ row.player_name[:1]|upper }}</span>
+              <span class="who">
+                <a href="/jucator/{{ row.player_tag|urlencode }}">{{ row.player_name }}</a>
+                <small>{{ row.player_tag }}</small>
+              </span>
+            </div>
+          </td>
+          <td class="mono">Atac {{ row.attack_index }}</td>
+          <td data-value="{{ row.stars }}">{{ stars_only(row.stars) }}</td>
+          <td class="num">{{ row.destruction|round(1) }}%</td>
         </tr>
         {% endfor %}
+        <tr data-empty hidden data-no-results>
+          <td colspan="5" class="empty">Niciun rezultat pentru filtrul curent.</td>
+        </tr>
       </tbody>
     </table>
   </div>
@@ -71,49 +244,110 @@
 </section>
 {% endif %}
 
-<section class="grid-2">
-  <div class="block">
-    <div class="block-head">
-      <h2>Top stele (istoric)</h2>
-      <a href="/jucatori">Toți jucătorii</a>
+{# ============================ CWL activ ============================ #}
+{% if state.active_mode == 'cwl' and cwl_season %}
+<section class="card">
+  <div class="card-head">
+    <h2>{{ icon('medal') }} CWL · sezon {{ cwl_season.season or cwl_season.id }}</h2>
+    <a class="card-link" href="/cwl">Tabel complet {{ icon('arrow-right') }}</a>
+  </div>
+  <div class="card-pad">
+    <div class="day-chips">
+      {% for w in cwl_wars %}
+      <a class="chip" href="/war/{{ w.id }}">Ziua {{ w.cwl_day }} · <b>{{ w.clan_stars }}–{{ w.opponent_stars }}</b></a>
+      {% else %}
+      <span class="muted">Nicio zi sincronizată încă.</span>
+      {% endfor %}
     </div>
-    {% if leaderboard %}
-    <table class="table">
+  </div>
+  {% if cwl_rows %}
+  <div class="table-wrap">
+    <table class="table table-dense">
       <thead>
-        <tr><th>#</th><th>Jucător</th><th>Stele</th><th>Atacuri</th><th>Ratate</th></tr>
+        <tr>
+          <th>#</th>
+          {{ sort_th('Jucător', 'text') }}
+          {{ sort_th('Zile', 'num', 'num') }}
+          {{ sort_th('Atacuri', 'num', 'num') }}
+          {{ sort_th('Stele', 'num', 'num') }}
+        </tr>
       </thead>
       <tbody>
-        {% for row in leaderboard %}
+        {% for row in cwl_rows[:12] %}
         <tr>
-          <td>{{ loop.index }}</td>
+          <td class="rank-cell" data-rank>{{ '%02d'|format(loop.index) }}</td>
           <td><a href="/jucator/{{ row.tag|urlencode }}">{{ row.name }}</a></td>
-          <td>{{ row.stars }}</td>
-          <td>{{ row.attacks }}</td>
-          <td class="{% if row.missed %}warn{% endif %}">{{ row.missed }}</td>
+          <td class="num">{{ row.days_played }}</td>
+          <td class="num">{{ row.attacks }}</td>
+          <td class="num"><strong>{{ row.stars }}</strong></td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
-    {% else %}
-    <p class="empty">Încă nu există wars finalizate în bază.</p>
-    {% endif %}
   </div>
+  {% endif %}
+</section>
+{% endif %}
 
-  <div class="block">
-    <div class="block-head">
-      <h2>Wars recente</h2>
-      <a href="/istoric">Istoric complet</a>
+{# ============================ Clasament + istoric ============================ #}
+<section class="bento-2">
+  <article class="card">
+    <div class="card-head">
+      <h2>{{ icon('trophy') }} Top stele</h2>
+      <a class="card-link" href="/jucatori">Toți jucătorii {{ icon('arrow-right') }}</a>
+    </div>
+    {% if leaderboard %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>#</th>
+            {{ sort_th('Jucător', 'text') }}
+            {{ sort_th('Stele', 'num', 'num') }}
+            {{ sort_th('Atacuri', 'num', 'num') }}
+            {{ sort_th('Ratate', 'num', 'num') }}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in leaderboard %}
+          <tr>
+            <td class="rank-cell" data-rank>{{ '%02d'|format(loop.index) }}</td>
+            <td>
+              <div class="player-cell">
+                <span class="avatar">{{ row.name[:1]|upper }}</span>
+                <span class="who">
+                  <a href="/jucator/{{ row.tag|urlencode }}">{{ row.name }}</a>
+                  <small>{{ row.tag }}</small>
+                </span>
+              </div>
+            </td>
+            <td class="num"><strong>{{ row.stars }}</strong></td>
+            <td class="num">{{ row.attacks }}</td>
+            <td class="num {% if row.missed %}warn{% endif %}">{{ row.missed }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty">Încă nu există war-uri finalizate în bază. Clasamentul apare după primul.</p>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <div class="card-head">
+      <h2>{{ icon('history') }} War-uri recente</h2>
+      <a class="card-link" href="/istoric">Istoric complet {{ icon('arrow-right') }}</a>
     </div>
     {% if recent_wars %}
     <ul class="war-list">
       {% for w in recent_wars %}
       <li>
         <a href="/war/{{ w.id }}">
-          <span class="result result-{{ w.result or 'tie' }}">
-            {% if w.result == 'win' %}Victorie{% elif w.result == 'lose' %}Înfrângere{% else %}Egal{% endif %}
-          </span>
+          {{ result_chip(w.result) }}
           <strong>vs {{ w.opponent_name or '?' }}</strong>
-          <span class="muted">{{ w.clan_stars }}–{{ w.opponent_stars }} · {{ w.end_time|coc_time }}</span>
+          <span class="muted">{{ w.end_time|coc_time }}</span>
+          <span class="score-mini">{{ w.clan_stars }}–{{ w.opponent_stars }}</span>
         </a>
       </li>
       {% endfor %}
@@ -121,35 +355,6 @@
     {% else %}
     <p class="empty">Istoricul se umple pe măsură ce war-urile se termină.</p>
     {% endif %}
-  </div>
+  </article>
 </section>
-
-{% if state.active_mode == 'cwl' and cwl_rows %}
-<section class="block">
-  <div class="block-head">
-    <h2>CWL — top sezon curent</h2>
-    <a href="/cwl">Tabel complet</a>
-  </div>
-  <div class="table-wrap">
-    <table class="table">
-      <thead>
-        <tr>
-          <th>#</th><th>Jucător</th><th>Zile</th><th>Atacuri</th><th>Stele</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for row in cwl_rows[:12] %}
-        <tr>
-          <td>{{ loop.index }}</td>
-          <td><a href="/jucator/{{ row.tag|urlencode }}">{{ row.name }}</a></td>
-          <td>{{ row.days_played }}</td>
-          <td>{{ row.attacks }}</td>
-          <td>{{ row.stars }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</section>
-{% endif %}
 {% endblock %}

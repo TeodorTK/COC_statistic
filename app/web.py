@@ -5,9 +5,12 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.database import get_db
 from app.queries import (
+    clan_summary,
     cwl_player_rows,
+    format_iso_time,
     format_bucharest_time,
     format_coc_time,
     get_app_state,
@@ -25,6 +28,8 @@ router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
 templates.env.filters["coc_time"] = format_coc_time
 templates.env.filters["ro_time"] = format_bucharest_time
+templates.env.filters["iso_time"] = format_iso_time
+templates.env.globals["clan_tag"] = get_settings().clan_tag_normalized
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -43,6 +48,7 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
     recent_wars = list_classic_history(db, limit=5)
     top = leaderboard(db, limit=8)
     weak_attacks = weak_war_attacks(current_war)
+    summary = clan_summary(db)
 
     return templates.TemplateResponse(
         request,
@@ -56,6 +62,7 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
             "recent_wars": recent_wars,
             "leaderboard": top,
             "weak_attacks": weak_attacks,
+            "summary": summary,
             "page": "dashboard",
         },
     )
