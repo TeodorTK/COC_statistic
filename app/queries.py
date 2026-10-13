@@ -102,13 +102,13 @@ def cwl_player_rows(season: CwlSeason) -> list[dict[str, Any]]:
 def leaderboard(db: Session, limit: int = 15) -> list[dict[str, Any]]:
     parts = db.scalars(
         select(WarParticipation)
-        .options(joinedload(WarParticipation.war))
+        .options(joinedload(WarParticipation.war), joinedload(WarParticipation.attacks))
         .join(War)
         .where(War.is_final.is_(True))
     ).unique().all()
 
     agg: dict[str, dict[str, Any]] = defaultdict(
-        lambda: {"tag": "", "name": "", "stars": 0, "attacks": 0, "wars": 0, "missed": 0}
+        lambda: {"tag": "", "name": "", "stars": 0, "attacks": 0, "wars": 0, "missed": 0, "three_stars": 0}
     )
     for p in parts:
         if not p.war:
@@ -119,8 +119,12 @@ def leaderboard(db: Session, limit: int = 15) -> list[dict[str, Any]]:
         row["stars"] += p.stars_total
         row["attacks"] += p.attacks_used
         row["wars"] += 1
+        row["three_stars"] += sum(1 for a in p.attacks if a.stars == 3)
         expected = p.war.attacks_per_member or 1
         row["missed"] += max(expected - p.attacks_used, 0)
+
+    for row in agg.values():
+        row["three_star_rate"] = round(100 * row["three_stars"] / row["attacks"]) if row["attacks"] else 0
 
     ranked = sorted(agg.values(), key=lambda r: (-r["stars"], -r["attacks"], r["name"].lower()))
     return ranked[:limit]

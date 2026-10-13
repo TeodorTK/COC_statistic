@@ -15,7 +15,7 @@
     {% if leaderboard %}
     <table class="table">
       <thead>
-        <tr><th>#</th><th>Jucător</th><th>Stele</th><th>Atacuri</th><th>Wars</th><th>Ratate</th></tr>
+        <tr><th>#</th><th>Jucător</th><th>Stele</th><th>Rată 3 stele</th><th>Atacuri</th><th>Wars</th><th>Ratate</th></tr>
       </thead>
       <tbody>
         {% for row in leaderboard %}
@@ -23,6 +23,7 @@
           <td>{{ loop.index }}</td>
           <td><a href="/jucator/{{ row.tag|urlencode }}">{{ row.name }}</a></td>
           <td>{{ row.stars }}</td>
+          <td>{{ row.three_star_rate }}%</td>
           <td>{{ row.attacks }}</td>
           <td>{{ row.wars }}</td>
           <td class="{% if row.missed %}warn{% endif %}">{{ row.missed }}</td>
