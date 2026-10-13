@@ -23,7 +23,8 @@
           <td>{{ loop.index }}</td>
           <td><a href="/jucator/{{ row.tag|urlencode }}">{{ row.name }}</a></td>
           <td>{{ row.stars }}</td>
-          <td>{{ row.three_star_rate }}%</td>
+          {% set r = row.three_star_rate %}
+          <td class="rate {{ 'rate-green' if r >= 75 else 'rate-yellow' if r >= 50 else 'rate-orange' if r >= 25 else 'rate-red' }}">{{ r }}%</td>
           <td>{{ row.attacks }}</td>
           <td>{{ row.wars }}</td>
           <td class="{% if row.missed %}warn{% endif %}">{{ row.missed }}</td>

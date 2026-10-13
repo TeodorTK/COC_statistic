@@ -82,6 +82,11 @@ button { font: inherit; }
 .mono { font-family: var(--mono); }
 .muted { color: var(--ink-dim); font-size: 0.85rem; }
 .warn { color: var(--danger); font-weight: 600; }
+.rate { font-weight: 600; }
+.rate-red { color: var(--danger); }
+.rate-orange { color: #fb923c; }
+.rate-yellow { color: #facc15; }
+.rate-green { color: var(--ok); }
 .ok { color: var(--ok); font-weight: 600; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
